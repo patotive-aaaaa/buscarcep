@@ -38,7 +38,6 @@ const [endereco, setEndereco] = useState<ViaCEPResponse | null>(null);
 */
 import { useState } from "react";
 import {View, Text, TextInput, TouchableOpacity, ActivityIndicator, Alert} from "react-native";
-
 import { api } from "../../services/api";
 import { ViaCEPResponse } from "../../types/cep";
 import AddressInfo from "../../components/AddressInfo";
@@ -47,36 +46,40 @@ import { styles } from "./styles";
 export default function Home() {
   const [cep, setCep] = useState("");
   const [endereco, setEndereco] = useState<ViaCEPResponse | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [carregar, setCarregar] = useState(false);
+  const [mensagem, setMensagem] = useState("");
+  
 
   async function buscarCep() {
 
     if (cep.length !== 8) {
-      Alert.alert("Erro", "Digite um CEP com 8 números.");
+      setMensagem("Erro! Digite um CEP com 8 números.");
       return;
     }
 
     try {
-      setLoading(true);
+      setCarregar(true);
       const resposta = await api.get<ViaCEPResponse>(`${cep}/json/`);
 
       if (resposta.data.erro) {
-        Alert.alert("Erro", "CEP não encontrado.");
+        setMensagem("Erro! CEP não encontrado.");
         setEndereco(null);
       } else {
         setEndereco(resposta.data);
+        setMensagem("");
       }
 
     } catch {
-      Alert.alert("Erro", "Não foi possível buscar o CEP.");
+      setMensagem("Erro! Não foi possível buscar o CEP.");
 
     } finally {
-      setLoading(false);
+      setCarregar(false);
     }
   }
 
   return (
     <View style={styles.container}>
+      <View style={styles.cardContainer}>
       <Text style={styles.titulo}>
         Buscar CEP
       </Text>
@@ -94,14 +97,20 @@ export default function Home() {
       <TouchableOpacity
         style={styles.botao}
         onPress={buscarCep}
-        disabled={loading}
+        disabled={carregar}
       >
         <Text style={styles.textoBotao}>
           Buscar
         </Text>
       </TouchableOpacity>
+      
+      {mensagem !== "" && (
+  <Text style={styles.message}>
+    {mensagem}
+  </Text>
+      )}
 
-      {loading && (
+      {carregar && (
         <ActivityIndicator
           size="large"
           style={{ marginTop: 20 }}
@@ -111,7 +120,7 @@ export default function Home() {
       {endereco && (
         <AddressInfo endereco={endereco} />
       )}
-
+</View>
     </View>
   );
 }
