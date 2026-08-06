@@ -37,7 +37,7 @@ const [endereco, setEndereco] = useState<ViaCEPResponse | null>(null);
 }
 */
 import { useState } from "react";
-import {View, Text, TextInput, TouchableOpacity, ActivityIndicator, Alert} from "react-native";
+import {View, Text, TextInput, TouchableOpacity, ActivityIndicator} from "react-native";
 import { api } from "../../services/api";
 import { ViaCEPResponse } from "../../types/cep";
 import AddressInfo from "../../components/AddressInfo";
@@ -80,13 +80,12 @@ export default function Home() {
   return (
     <View style={styles.container}>
       <View style={styles.cardContainer}>
-      <Text style={styles.titulo}>
-        Buscar CEP
+      <Text style={styles.titulo}> Buscar CEP
       </Text>
       <TextInput
         style={styles.input}
         placeholder="Digite o CEP"
-        keyboardType="numeric"
+        keyboardType="number"
         maxLength={8}
         value={cep}
         onChangeText={(texto) =>
@@ -95,12 +94,12 @@ export default function Home() {
       />
       
       <TouchableOpacity
-        style={styles.botao}
+        style={[styles.botao, carregar && {opacity: 0.5}
+        ]}
         onPress={buscarCep}
         disabled={carregar}
       >
-        <Text style={styles.textoBotao}>
-          Buscar
+        <Text style={styles.textoBotao}> Buscar
         </Text>
       </TouchableOpacity>
       
